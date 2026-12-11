@@ -1,0 +1,84 @@
+server:
+  port: 8085
+
+services:
+  reporting-service:
+    url: ${REPORTING_SERVICE_URL:http://localhost:8083}
+
+  execution-service:
+    url: ${EXECUTION_SERVICE_URL:http://localhost:8082}
+
+  user-service:
+    url: ${USER_SERVICE_URL:http://localhost:8084}
+
+spring:
+  application:
+    name: notification-service
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/notification_db
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    consumer:
+      group-id: notification-service-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+
+      properties:
+        spring.json.trusted.packages: com.ramya.shop.notificationservice.event
+        spring.json.use.type.headers: false
+        spring.json.value.default.type: com.ramya.shop.notificationservice.event.ExecutionStartedEvent
+
+    listener:
+      ack-mode: record
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+  cloud:
+    openfeign:
+      client:
+        config:
+          reporting-service:
+            connectTimeout: 3000
+            readTimeout: 30000
+
+          execution-service:
+            connectTimeout: 3000
+            readTimeout: 10000
+
+          user-service:
+            connectTimeout: 3000
+            readTimeout: 10000
