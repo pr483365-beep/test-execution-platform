@@ -1,0 +1,7 @@
+storage:
+  s3:
+    region: us-east-1
+    endpoint: http://localhost:9000
+    access-key: ${MINIO_ROOT_USER}
+    secret-key: ${MINIO_ROOT_PASSWORD}
+    path-style-access: true

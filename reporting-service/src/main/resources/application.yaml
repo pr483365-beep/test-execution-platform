@@ -1,3 +1,116 @@
+server:
+  port: 8083
+
 spring:
   application:
     name: reporting-service
+  task:
+    scheduling:
+      pool:
+        size: 2
+      thread-name-prefix: report-scheduler-
+
+  cloud:
+    openfeign:
+      client:
+        config:
+          execution-service:
+            connectTimeout: 3000
+            readTimeout: 10000
+            loggerLevel: basic
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    consumer:
+      group-id: reporting-service-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+
+        spring.json.trusted.packages: com.ramya.shop.reportingservice.event
+
+        spring.json.use.type.headers: false
+
+        spring.json.value.default.type: com.ramya.shop.reportingservice.event.ExecutionCompletedEvent
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+
+    listener:
+      ack-mode: record
+      auto-startup: true
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/reporting_db
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+report:
+  worker:
+    enabled: true
+    batch-size: 5
+    recovery-batch-size: 50
+
+    core-pool-size: 2
+    max-pool-size: 4
+    queue-capacity: 10
+
+    lease-duration-seconds: 300
+    heartbeat-interval-ms: 60000
+    recovery-interval-ms: 30000
+    polling-interval-ms: 15000
+    initial-retry-delay-ms: 10000
+    heartbeat-pool-size: 2
+
+    max-retries: 3
+    retry-backoff-multiplier: 2
+    max-retry-delay-ms: 60000
+
+  kafka:
+    retry-interval-ms: 5000
+    max-retries: 3
+
+  download:
+    core-pool-size: 2
+    max-pool-size: 4
+    queue-capacity: 10
+    timeout-ms: 120000
+    await-termination-seconds: 30
+
+storage:
+  s3:
+    bucket-name: ${S3_BUCKET_NAME:test-execution-reports}
+
+execution-service:
+  url: http://localhost:8082
+
+project-service:
+  url: http://localhost:8081
+
+user-service:
+  url: http://localhost:8084

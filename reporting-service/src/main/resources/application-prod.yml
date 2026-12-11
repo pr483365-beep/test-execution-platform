@@ -1,0 +1,13 @@
+storage:
+  s3:
+    bucket-name: ${S3_BUCKET_NAME}
+    region: ${AWS_REGION:ap-south-1}
+    path-style-access: false
+
+
+    connection-timeout-ms: 5000
+    socket-timeout-ms: 30000
+    connection-acquisition-timeout-ms: 5000
+    api-call-timeout-ms: 60000
+    api-call-attempt-timeout-ms: 20000
+    max-connections: 20
