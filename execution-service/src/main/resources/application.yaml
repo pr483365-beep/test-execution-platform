@@ -1,3 +1,36 @@
 spring:
   application:
     name: execution-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/execution_db
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+project-service:
+  url: http://localhost:8081
+
+user-service:
+  url: http://localhost:8084
+
+server:
+  port: 8082
