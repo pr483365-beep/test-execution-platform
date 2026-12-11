@@ -119,5 +119,16 @@ public class TestSuiteService {
         return new ApiResponse<>(HttpStatus.OK.value(), existingSuite.getName()+" Deleted Successfully.",null);
     }
 
+    // Get a test suite by ID
+    public ApiResponse<TestSuite> getTestSuiteById(Long suiteId) {
+
+        TestSuite testSuite = testSuiteRepository.findById(suiteId)
+                .orElseThrow(() -> new SuiteNotFoundException(
+                        "Test suite not found with ID: " + suiteId
+                ));
+
+        return new ApiResponse<>(HttpStatus.OK.value(), "Test suite retrieved successfully", testSuite);
+    }
+
 
 }

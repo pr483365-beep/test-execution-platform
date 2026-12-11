@@ -5,8 +5,10 @@ import com.ramya.shop.projectservice.dto.*;
 import com.ramya.shop.projectservice.entity.TestCase;
 import com.ramya.shop.projectservice.entity.TestStep;
 import com.ramya.shop.projectservice.entity.TestSuite;
+import com.ramya.shop.projectservice.exception.ProjectNotFoundException;
 import com.ramya.shop.projectservice.exception.SuiteNotFoundException;
 import com.ramya.shop.projectservice.exception.TestCaseNotFoundException;
+import com.ramya.shop.projectservice.repository.ProjectRepository;
 import com.ramya.shop.projectservice.repository.TestCaseRepository;
 import com.ramya.shop.projectservice.repository.TestStepRepository;
 import com.ramya.shop.projectservice.repository.TestSuiteRepository;
@@ -23,14 +25,16 @@ public class TestCaseService {
     private final TestCaseRepository testCaseRepository;
     private final TestStepRepository testStepRepository;
     private final TestSuiteRepository testSuiteRepository;
+    private final ProjectRepository projectRepository;
 
     public TestCaseService(
             TestCaseRepository testCaseRepository,
             TestStepRepository testStepRepository,
-            TestSuiteRepository testSuiteRepository) {
+            TestSuiteRepository testSuiteRepository,ProjectRepository projectRepository) {
         this.testCaseRepository = testCaseRepository;
         this.testStepRepository = testStepRepository;
         this.testSuiteRepository = testSuiteRepository;
+        this.projectRepository=projectRepository;
     }
 
     @Transactional
@@ -188,4 +192,25 @@ public class TestCaseService {
         return response;
     }
 
+    @Transactional(readOnly = true)
+    public ApiResponse<List<TestCaseResponse>> getAllTestCasesByProjectId(Long projectId) {
+
+        if (!projectRepository.existsById(projectId)) {
+            throw new ProjectNotFoundException(
+                    "Project not found with ID: " + projectId
+            );
+        }
+
+        List<TestCaseResponse> responses = testCaseRepository
+                .findAllByTestSuite_Project_Id(projectId)
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
+
+        return new ApiResponse<>(
+                HttpStatus.OK.value(),
+                "Test cases fetched successfully",
+                responses
+        );
+    }
 }

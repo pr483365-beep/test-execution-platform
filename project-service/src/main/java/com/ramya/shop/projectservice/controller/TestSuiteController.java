@@ -61,5 +61,14 @@ public class TestSuiteController {
         return ResponseEntity.ok(response);
     }
 
+    // Get test suite by ID
+    @GetMapping("/{suiteId}")
+    public ResponseEntity<ApiResponse<TestSuite>> getTestSuiteById(@PathVariable Long suiteId) {
+
+        ApiResponse<TestSuite> response = testSuiteService.getTestSuiteById(suiteId);
+
+        return ResponseEntity.ok(response);
+    }
+
 
 }

@@ -93,8 +93,8 @@ public class ProjectMemberService {
                 new ProjectMemberNotFoundException("Project Member not found with User Id : "+userId));
 
         projectMember.setRole(request.getRole());
-        ProjectMember savedProjectMember=projectMemberRepository.save(projectMember);
-        ProjectMemberResponse projectMemberResponse=convertResponse(savedProjectMember);
+        ProjectMember savedProject=projectMemberRepository.save(projectMember);
+        ProjectMemberResponse projectMemberResponse=convertResponse(savedProject);
         return new ApiResponse<>(HttpStatus.OK.value(), "Project Member Role Updated Successfully",projectMemberResponse);
     }
 

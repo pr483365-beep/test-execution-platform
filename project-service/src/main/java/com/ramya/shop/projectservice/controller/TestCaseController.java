@@ -67,5 +67,15 @@ public class TestCaseController {
         return ResponseEntity.ok(voidApiResponse);
     }
 
+    @GetMapping("/project/{projectId}")
+    public ResponseEntity<ApiResponse<List<TestCaseResponse>>>
+    getAllTestCasesByProjectId(@PathVariable Long projectId) {
+
+        ApiResponse<List<TestCaseResponse>> response =
+                testCaseService.getAllTestCasesByProjectId(projectId);
+
+        return ResponseEntity.ok(response);
+    }
+
 
 }
